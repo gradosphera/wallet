@@ -215,3 +215,8 @@ export function selectDoesAccountSupportNft(global: GlobalState) {
   const account = selectCurrentAccount(global);
   return Boolean(account?.addressByChain.ton);
 }
+
+export function selectCanRegisterPostQuantumKeys(global: GlobalState): boolean {
+  const account = selectCurrentAccount(global);
+  return account?.type === 'mnemonic';
+}

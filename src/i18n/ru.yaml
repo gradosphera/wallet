@@ -964,3 +964,19 @@ $domain_like_scam_warning: |
   **Отмените** этот перевод и **никогда** не доверяйте незнакомцам. Узнайте больше об этом и других схемах мошенничества в нашей %help_center_link%.
 Allow Suspicious Actions: Разрешить подозрительные действия
 $allow_suspicious_actions_description: Разрешить отправку на подозрительные адреса и взаимодействие с потенциально небезопасными контрактами.
+Create Post-Quantum Keys: Создать постквантовые ключи
+Post-Quantum Keys Description: Эти ключи могут помочь восстановить кошелёк, когда TON перейдёт на постквантовые подписи. Отправьте сообщение самому себе, чтобы опубликовать только хеши SHA-512 ваших новых открытых ключей.
+Post-Quantum Keys: Постквантовые ключи
+Post-Quantum Modal:generating: Генерация постквантовых ключей...
+Post-Quantum Modal:mlDsa44Hash: ML-DSA-44 (SHA-512)
+Post-Quantum Modal:slhDsaHash: SLH-DSA-SHA2-192s (SHA-512)
+Post-Quantum Modal:confirmAndSend: Подтвердить и отправить
+Post-Quantum Modal:success: Постквантовые ключи успешно зарегистрированы
+Post-Quantum Modal:copyHash: Скопировать хеш
+Post-Quantum Modal:recipient: Получатель
+Post-Quantum Modal:recipient_value: Сам себе (этот кошелёк)
+Post-Quantum Modal:amount: Сумма
+Post-Quantum Modal:fee: Комиссия сети
+Post-Quantum Registration: Регистрация постквантовых ключей
+Registering Post-Quantum Keys: Регистрация постквантовых ключей
+Post-Quantum Keys Registered: Постквантовые ключи зарегистрированы

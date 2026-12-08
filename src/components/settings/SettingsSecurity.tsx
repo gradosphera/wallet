@@ -26,6 +26,7 @@ import {
   selectIsMultichainAccount,
   selectIsNativeBiometricAuthEnabled,
   selectIsPasswordPresent,
+  selectCanRegisterPostQuantumKeys,
 } from '../../global/selectors';
 import { getHasInMemoryPassword, getInMemoryPassword } from '../../util/authApi/inMemoryPasswordStore';
 import { getDoesUsePinPad, getIsNativeBiometricAuthSupported } from '../../util/biometrics';
@@ -62,6 +63,7 @@ import BackupPrivateKey from './backup/BackupPrivateKey';
 import BackupSafetyRules from './backup/BackupSafetyRules';
 import BackupSecretWords from './backup/BackupSecretWords';
 import NativeBiometricsToggle from './biometrics/NativeBiometricsToggle';
+import PostQuantumModal from './PostQuantumModal';
 
 import modalStyles from '../ui/Modal.module.scss';
 import styles from './Settings.module.scss';
@@ -107,6 +109,7 @@ interface StateProps {
   shouldShowBackup: boolean;
   isLoading?: boolean;
   currentAccountId: string;
+  canRegisterPostQuantumKeys: boolean;
 }
 
 const INITIAL_CHANGE_PASSWORD_SLIDE = getDoesUsePinPad() ? SLIDES.createNewPin : SLIDES.newPassword;
@@ -130,6 +133,7 @@ function SettingsSecurity({
   onAutoUpdateEnabledToggle,
   isLoading,
   shouldShowBackup,
+  canRegisterPostQuantumKeys,
 }: OwnProps & StateProps) {
   const {
     setIsPinAccepted,
@@ -159,6 +163,7 @@ function SettingsSecurity({
   const [password, setPassword] = useState<string>();
   const [backupType, setBackupType] = useState<'key' | 'words' | undefined>(undefined);
   const [hasMnemonicWallet, setHasMnemonicWallet] = useState<boolean>(false);
+  const [isPostQuantumModalOpen, setIsPostQuantumModalOpen] = useState(false);
 
   // For Capacitor only
   const [pinValue, setPinValue] = useState<string>('');
@@ -326,6 +331,14 @@ function SettingsSecurity({
 
   const handleAllowSuspiciousActionsToggle = useLastCallback(() => {
     setIsAllowSuspiciousActions({ isEnabled: !isAllowSuspiciousActions });
+  });
+
+  const handleOpenPostQuantumModal = useLastCallback(() => {
+    setIsPostQuantumModalOpen(true);
+  });
+
+  const handleClosePostQuantumModal = useLastCallback(() => {
+    setIsPostQuantumModalOpen(false);
   });
 
   // Biometrics
@@ -550,6 +563,20 @@ function SettingsSecurity({
               {lang('$allow_suspicious_actions_description')}
             </p>
           </>
+
+          {canRegisterPostQuantumKeys && (
+            <div className={buildClassName(styles.block, styles.settingsBlockWithDescription)}>
+              <div
+                className={buildClassName(styles.item)}
+                onClick={handleOpenPostQuantumModal}
+              >
+                <img className={styles.menuIcon} src={biometricsImg} alt={lang('Create Post-Quantum Keys')} />
+                {lang('Create Post-Quantum Keys')}
+
+                <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -826,17 +853,25 @@ function SettingsSecurity({
   }
 
   return (
-    <Transition
-      direction={previousSlide === SLIDES.password && currentSlide === SLIDES.settings ? 1 : 'auto'}
-      name={resolveSlideTransitionName()}
-      className={buildClassName(modalStyles.transition, 'custom-scroll')}
-      slideClassName={buildClassName(styles.slide, isInsideModal && modalStyles.transitionSlide)}
-      activeKey={currentSlide}
-      nextKey={nextKey}
-      shouldCleanup
-    >
-      {renderContent}
-    </Transition>
+    <>
+      <Transition
+        direction={previousSlide === SLIDES.password && currentSlide === SLIDES.settings ? 1 : 'auto'}
+        name={resolveSlideTransitionName()}
+        className={buildClassName(modalStyles.transition, 'custom-scroll')}
+        slideClassName={buildClassName(styles.slide, isInsideModal && modalStyles.transitionSlide)}
+        activeKey={currentSlide}
+        nextKey={nextKey}
+        shouldCleanup
+      >
+        {renderContent}
+      </Transition>
+
+      <PostQuantumModal
+        isOpen={isPostQuantumModalOpen}
+        onClose={handleClosePostQuantumModal}
+        isInsideModal={isInsideModal}
+      />
+    </>
   );
 }
 
@@ -851,6 +886,7 @@ export default memo(withGlobal<OwnProps>((global): StateProps => {
   const isAllowSuspiciousActions = selectIsAllowSuspiciousActions(global, global.currentAccountId!);
   const isMultichainAccount = selectIsMultichainAccount(global, global.currentAccountId!);
   const isMnemonicAccount = selectIsMnemonicAccount(global);
+  const canRegisterPostQuantumKeys = selectCanRegisterPostQuantumKeys(global);
 
   return {
     isBiometricAuthEnabled,
@@ -865,5 +901,6 @@ export default memo(withGlobal<OwnProps>((global): StateProps => {
     shouldShowBackup: isMnemonicAccount,
     isLoading: global.auth.isLoading,
     currentAccountId: global.currentAccountId!,
+    canRegisterPostQuantumKeys,
   };
 })(SettingsSecurity));

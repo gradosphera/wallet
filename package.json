@@ -214,6 +214,7 @@
     "@mytonwallet/native-bottom-sheet": "file:mobile/plugins/native-bottom-sheet",
     "@ton-community/ton-ledger": "7.2.0-pre.3",
     "@ton/core": "0.60.1",
+    "@ton/crypto": "^4.0.0",
     "@ton/ton": "15.2.1",
     "@tonconnect/sdk": "3.1.0",
     "@tonconnect/ui": "^2.2.0",

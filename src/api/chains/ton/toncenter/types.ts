@@ -98,7 +98,8 @@ export type AnyAction = TonTransferAction
   | DeleteDnsAction
   | RenewDnsAction
   | SubscribeAction
-  | UnsubscribeAction;
+  | UnsubscribeAction
+  | CreatePqKeysAction;
 
 export type MetadataMap = Record<string, {
   is_indexed: boolean;
@@ -368,6 +369,18 @@ export type UnsubscribeAction = BaseAction & {
   details: {
     subscriber: string;
     subscription: string;
+  };
+};
+
+// RSVK v2 opcodes (ASCII "RSVK")
+const RSVK_V2_OPCODE_HEX = '5253564b';
+
+export type CreatePqKeysAction = BaseAction & {
+  type: 'create_pq_keys';
+  details: {
+    version: 2;
+    mlDsa44Hash: string; // 128 hex-символов (SHA-512 of ML-DSA-44 public key)
+    slhDsaHash: string; // 128 hex-символов (SHA-512 of SLH-DSA-SHA2-192s public key)
   };
 };
 
