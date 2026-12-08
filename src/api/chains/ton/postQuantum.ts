@@ -80,15 +80,13 @@ export function buildReserveKeysV2Cell(
   mlDsa44Hash: Buffer,
   slhDsaHash: Buffer,
 ): Cell {
-  // Build ref cell first (520 bits, no refs)
-  const refPayload = Buffer.concat([
+  // Build ref cell first (520 bits, no refs) using builder API
+  const refCell = beginCell()
     // SLH-DSA tag (8 bits = 1 byte)
-    Buffer.from([SLH_DSA_TAG]),
+    .storeUint(SLH_DSA_TAG, SLH_DSA_TAG_BITS)
     // SHA-512 SLH-DSA hash (512 bits = 64 bytes)
-    slhDsaHash,
-  ]);
-
-  const refCell = Cell.fromBoc(refPayload)[0];
+    .storeBuffer(slhDsaHash)
+    .endCell();
 
   // Verify ref cell bit count
   if (refCell.bits.length !== REF_CELL_BITS) {

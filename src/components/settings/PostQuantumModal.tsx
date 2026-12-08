@@ -214,6 +214,7 @@ function PostQuantumModal({
           onCancel={handleClose}
           onSubmit={handlePasswordSubmit}
           onUpdate={() => {}}
+          error={data.error}
         />
       </div>
     );
