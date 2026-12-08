@@ -63,7 +63,6 @@ import BackupPrivateKey from './backup/BackupPrivateKey';
 import BackupSafetyRules from './backup/BackupSafetyRules';
 import BackupSecretWords from './backup/BackupSecretWords';
 import NativeBiometricsToggle from './biometrics/NativeBiometricsToggle';
-import PostQuantumModal from './PostQuantumModal';
 
 import modalStyles from '../ui/Modal.module.scss';
 import styles from './Settings.module.scss';
@@ -94,6 +93,7 @@ interface OwnProps {
   isAutoUpdateEnabled: boolean;
   onAutoUpdateEnabledToggle: VoidFunction;
   onSettingsClose: VoidFunction;
+  onPostQuantumOpen?: VoidFunction;
 }
 
 interface StateProps {
@@ -134,6 +134,7 @@ function SettingsSecurity({
   isLoading,
   shouldShowBackup,
   canRegisterPostQuantumKeys,
+  onPostQuantumOpen,
 }: OwnProps & StateProps) {
   const {
     setIsPinAccepted,
@@ -163,7 +164,6 @@ function SettingsSecurity({
   const [password, setPassword] = useState<string>();
   const [backupType, setBackupType] = useState<'key' | 'words' | undefined>(undefined);
   const [hasMnemonicWallet, setHasMnemonicWallet] = useState<boolean>(false);
-  const [isPostQuantumModalOpen, setIsPostQuantumModalOpen] = useState(false);
 
   // For Capacitor only
   const [pinValue, setPinValue] = useState<string>('');
@@ -334,11 +334,7 @@ function SettingsSecurity({
   });
 
   const handleOpenPostQuantumModal = useLastCallback(() => {
-    setIsPostQuantumModalOpen(true);
-  });
-
-  const handleClosePostQuantumModal = useLastCallback(() => {
-    setIsPostQuantumModalOpen(false);
+    onPostQuantumOpen?.();
   });
 
   // Biometrics
@@ -853,25 +849,17 @@ function SettingsSecurity({
   }
 
   return (
-    <>
-      <Transition
-        direction={previousSlide === SLIDES.password && currentSlide === SLIDES.settings ? 1 : 'auto'}
-        name={resolveSlideTransitionName()}
-        className={buildClassName(modalStyles.transition, 'custom-scroll')}
-        slideClassName={buildClassName(styles.slide, isInsideModal && modalStyles.transitionSlide)}
-        activeKey={currentSlide}
-        nextKey={nextKey}
-        shouldCleanup
-      >
-        {renderContent}
-      </Transition>
-
-      <PostQuantumModal
-        isOpen={isPostQuantumModalOpen}
-        onClose={handleClosePostQuantumModal}
-        isInsideModal={isInsideModal}
-      />
-    </>
+    <Transition
+      direction={previousSlide === SLIDES.password && currentSlide === SLIDES.settings ? 1 : 'auto'}
+      name={resolveSlideTransitionName()}
+      className={buildClassName(modalStyles.transition, 'custom-scroll')}
+      slideClassName={buildClassName(styles.slide, isInsideModal && modalStyles.transitionSlide)}
+      activeKey={currentSlide}
+      nextKey={nextKey}
+      shouldCleanup
+    >
+      {renderContent}
+    </Transition>
   );
 }
 
