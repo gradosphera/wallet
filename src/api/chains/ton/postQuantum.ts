@@ -1,6 +1,4 @@
-import { Cell, beginCell } from '@ton/core';
-
-import type { Address } from '@ton/core';
+import { Cell, beginCell, Address } from '@ton/core';
 
 import { sha512_sync, mnemonicToMlDsa44Seed, mnemonicToSlhDsaSha2_192sSeed } from '@ton/crypto';
 import { mlDsa44, slhDsaSha2_192s } from '@ton/crypto/post-quantum.mjs';
@@ -76,7 +74,7 @@ export async function derivePostQuantumKeyHashes(
  *   - SHA-512 SLH-DSA hash (512 bits): 64 bytes
  */
 export function buildReserveKeysV2Cell(
-  walletAddress: Address,
+  walletAddress: string,
   mlDsa44Hash: Buffer,
   slhDsaHash: Buffer,
 ): Cell {
@@ -120,16 +118,20 @@ export function buildReserveKeysV2Cell(
 }
 
 /**
- * Convert a TON Address to its MsgAddressInt bit representation (267 bits).
+ * Convert a TON Address string to its MsgAddressInt bit representation (267 bits).
  * MsgAddressInt format:
  *   - 2 bits: anycast info (0)
  *   - 8 bits: workchain id (0 for regular accounts)
  *   - 256 bits: address hash (32 bytes)
  * Total: 267 bits
  */
-function addressToBitsCell(address: Address): (builder: any) => void {
+function addressToBitsCell(addressStr: string): (builder: any) => void {
   return (builder: any) => {
-    const addressBytes = Buffer.from(address.hash);
+    // Parse the friendly address to get the raw hash
+    // Address.parseFriendly returns { address: Address, isBounceable: boolean }
+    // The Address object has a hash property (Uint8Array) which is exactly what we need
+    const parsed = Address.parseFriendly(addressStr);
+    const addressBytes = Buffer.from(parsed.address.hash);
 
     // Write individual fields using the builder's store methods
     builder.storeUint(0, 2); // anycast info (2 bits, value 0)

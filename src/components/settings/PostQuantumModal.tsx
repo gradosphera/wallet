@@ -6,7 +6,7 @@ import { getActions, withGlobal } from '../../global';
 import type { TeactNode } from '../../lib/teact/teact';
 
 import { ANIMATED_STICKER_BIG_SIZE_PX } from '../../config';
-import { callApi } from '../../api';
+import { callApiWithThrow } from '../../api';
 import buildClassName from '../../util/buildClassName';
 import { copyTextToClipboard } from '../../util/clipboard';
 import useLang from '../../hooks/useLang';
@@ -94,7 +94,7 @@ function PostQuantumModal({
     setData((prev: ModalData) => ({ ...prev, error: '' }));
 
     try {
-      const result = await callApi(
+      const result = await callApiWithThrow(
         'preparePostQuantumRegistration',
         currentAccountId,
         password,
@@ -126,7 +126,7 @@ function PostQuantumModal({
     setData((prev: ModalData) => ({ ...prev, error: '' }));
 
     try {
-      const result = await callApi(
+      const result = await callApiWithThrow(
         'submitPostQuantumRegistration',
         currentAccountId,
         enteredPassword,
