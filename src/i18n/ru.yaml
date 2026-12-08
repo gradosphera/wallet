@@ -970,6 +970,7 @@ Post-Quantum Keys: Постквантовые ключи
 Post-Quantum Modal:generating: Генерация постквантовых ключей...
 Post-Quantum Modal:mlDsa44Hash: ML-DSA-44 (SHA-512)
 Post-Quantum Modal:slhDsaHash: SLH-DSA-SHA2-192s (SHA-512)
+Post-Quantum Modal:signAndPublish: Подписать и опубликовать
 Post-Quantum Modal:confirmAndSend: Подтвердить и отправить
 Post-Quantum Modal:success: Постквантовые ключи успешно зарегистрированы
 Post-Quantum Modal:copyHash: Скопировать хеш

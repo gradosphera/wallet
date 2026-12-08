@@ -409,6 +409,20 @@ function SettingsSecurity({
           className={buildClassName(styles.content, 'custom-scroll')}
           onScroll={handleContentScroll}
         >
+          {canRegisterPostQuantumKeys && (
+            <div className={buildClassName(styles.block, styles.settingsBlockWithDescription)}>
+              <div
+                className={buildClassName(styles.item)}
+                onClick={handleOpenPostQuantumModal}
+              >
+                <img className={styles.menuIcon} src={biometricsImg} alt={lang('Create Post-Quantum Keys')} />
+                {lang('Create Post-Quantum Keys')}
+
+                <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
+              </div>
+            </div>
+          )}
+
           {shouldShowBackup && (
             <div className={styles.settingsBlock}>
               <div className={buildClassName(styles.item)} onClick={handleOpenBackupWallet}>
@@ -559,20 +573,6 @@ function SettingsSecurity({
               {lang('$allow_suspicious_actions_description')}
             </p>
           </>
-
-          {canRegisterPostQuantumKeys && (
-            <div className={buildClassName(styles.block, styles.settingsBlockWithDescription)}>
-              <div
-                className={buildClassName(styles.item)}
-                onClick={handleOpenPostQuantumModal}
-              >
-                <img className={styles.menuIcon} src={biometricsImg} alt={lang('Create Post-Quantum Keys')} />
-                {lang('Create Post-Quantum Keys')}
-
-                <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
-              </div>
-            </div>
-          )}
         </div>
       </div>
     );
