@@ -29,6 +29,7 @@ export default async function init(onUpdate: OnApiUpdate, args: ApiInitArgs) {
   methods.initStaking();
   methods.initSwap(onUpdate);
   methods.initNfts(onUpdate);
+  methods.initPostQuantumMethods(onUpdate);
 
   if (environment.isDappSupported) {
     methods.initDapps(onUpdate);

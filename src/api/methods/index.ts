@@ -29,3 +29,8 @@ export * from './other';
 export * from './prices';
 export * from './preload';
 export * from './notifications';
+export {
+  initPostQuantumMethods,
+  preparePostQuantumRegistration,
+  submitPostQuantumRegistration,
+} from './postQuantumMethods';

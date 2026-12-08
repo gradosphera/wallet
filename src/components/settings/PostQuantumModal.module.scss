@@ -1,0 +1,185 @@
+.stepContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+  gap: 16px;
+}
+
+.modalHeader {
+  width: 100%;
+}
+
+.sticker {
+  margin: 8px 0;
+}
+
+.description {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  max-width: 320px;
+  margin: 0;
+}
+
+// Generating step
+.generating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0;
+}
+
+.spinner {
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  animation: spin 1s linear infinite;
+  font-size: 32px;
+  color: var(--color-primary);
+}
+
+// Confirm step
+.confirmStep {
+  width: 100%;
+  max-width: 360px;
+}
+
+.hashSection {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 8px 0;
+}
+
+.hashBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hashLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.hashValueContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hashValue {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  word-break: break-all;
+  color: var(--color-text-primary);
+  background: var(--color-background-secondary);
+  padding: 8px;
+  border-radius: 8px;
+  min-height: 44px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  user-select: all;
+}
+
+.copyButton {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background-tertiary);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: var(--color-background-hover);
+  }
+
+  i {
+    font-size: 16px;
+    color: var(--color-text-secondary);
+  }
+}
+
+// Transaction info
+.txInfo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--color-background-secondary);
+  border-radius: 12px;
+  margin: 8px 0;
+}
+
+.txInfoRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+
+  &:first-child {
+    span:first-child {
+      font-weight: 600;
+    }
+  }
+}
+
+.txInfoValue {
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+// Error
+.error {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--color-error-bg);
+  border-radius: 8px;
+  color: var(--color-error);
+  font-size: 13px;
+  text-align: center;
+}
+
+// Buttons
+.buttons {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+// Success step
+.successText {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-success);
+  margin: 8px 0 0;
+}
+
+// Slide container
+.slide {
+  width: 100%;
+  max-width: 380px;
+}
