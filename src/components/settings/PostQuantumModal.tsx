@@ -17,9 +17,8 @@ import { ANIMATED_STICKERS_PATHS } from '../ui/helpers/animatedAssets';
 
 import AnimatedIconWithPreview from '../ui/AnimatedIconWithPreview';
 import Button from '../ui/Button';
-import ModalHeader from '../ui/ModalHeader';
+import Modal from '../ui/Modal';
 import PasswordForm from '../ui/PasswordForm';
-import Transition from '../ui/Transition';
 
 import modalStyles from '../ui/Modal.module.scss';
 import styles from './PostQuantumModal.module.scss';
@@ -166,8 +165,8 @@ function PostQuantumModal({
     return undefined;
   }
 
-  function renderContent(_isActive: boolean, _isFrom: boolean, key: PQ_STEPS): TeactNode {
-    switch (key) {
+  function renderContent(): TeactNode {
+    switch (currentStep) {
       case PQ_STEPS.password:
         return renderPasswordStep();
       case PQ_STEPS.generating:
@@ -184,11 +183,17 @@ function PostQuantumModal({
   function renderPasswordStep(): TeactNode {
     return (
       <div className={buildClassName(modalStyles.transitionContent, styles.stepContent)}>
-        <ModalHeader
-          title={lang('Post-Quantum Keys')}
-          onBackButtonClick={handleClose}
-          className={styles.modalHeader}
-        />
+        <div className={styles.header}>
+          <Button
+            isRound
+            className={modalStyles.closeButton}
+            ariaLabel={lang('Close')}
+            onClick={handleClose}
+          >
+            <i className={buildClassName(modalStyles.closeIcon, 'icon-close')} aria-hidden />
+          </Button>
+          <span className={styles.title}>{lang('Post-Quantum Keys')}</span>
+        </div>
         <AnimatedIconWithPreview
           tgsUrl={ANIMATED_STICKERS_PATHS.guard}
           previewUrl={ANIMATED_STICKERS_PATHS.guardPreview}
@@ -217,11 +222,17 @@ function PostQuantumModal({
   function renderGeneratingStep(): TeactNode {
     return (
       <div className={buildClassName(modalStyles.transitionContent, styles.stepContent)}>
-        <ModalHeader
-          title={lang('Post-Quantum Keys')}
-          onBackButtonClick={handleClose}
-          className={styles.modalHeader}
-        />
+        <div className={styles.header}>
+          <Button
+            isRound
+            className={modalStyles.closeButton}
+            ariaLabel={lang('Close')}
+            onClick={handleClose}
+          >
+            <i className={buildClassName(modalStyles.closeIcon, 'icon-close')} aria-hidden />
+          </Button>
+          <span className={styles.title}>{lang('Post-Quantum Keys')}</span>
+        </div>
         <AnimatedIconWithPreview
           tgsUrl={ANIMATED_STICKERS_PATHS.guard}
           previewUrl={ANIMATED_STICKERS_PATHS.guardPreview}
@@ -244,11 +255,17 @@ function PostQuantumModal({
 
     return (
       <div className={buildClassName(modalStyles.transitionContent, styles.stepContent, styles.confirmStep)}>
-        <ModalHeader
-          title={lang('Post-Quantum Keys')}
-          onBackButtonClick={() => setCurrentStep(previousStepRef.current)}
-          className={styles.modalHeader}
-        />
+        <div className={styles.header}>
+          <Button
+            isRound
+            className={modalStyles.closeButton}
+            ariaLabel={lang('Close')}
+            onClick={handleClose}
+          >
+            <i className={buildClassName(modalStyles.closeIcon, 'icon-close')} aria-hidden />
+          </Button>
+          <span className={styles.title}>{lang('Post-Quantum Keys')}</span>
+        </div>
         <AnimatedIconWithPreview
           tgsUrl={ANIMATED_STICKERS_PATHS.guard}
           previewUrl={ANIMATED_STICKERS_PATHS.guardPreview}
@@ -328,11 +345,17 @@ function PostQuantumModal({
   function renderSuccessStep(): TeactNode {
     return (
       <div className={buildClassName(modalStyles.transitionContent, styles.stepContent)}>
-        <ModalHeader
-          title={lang('Post-Quantum Keys')}
-          onBackButtonClick={handleClose}
-          className={styles.modalHeader}
-        />
+        <div className={styles.header}>
+          <Button
+            isRound
+            className={modalStyles.closeButton}
+            ariaLabel={lang('Close')}
+            onClick={handleClose}
+          >
+            <i className={buildClassName(modalStyles.closeIcon, 'icon-close')} aria-hidden />
+          </Button>
+          <span className={styles.title}>{lang('Post-Quantum Keys')}</span>
+        </div>
         <AnimatedIconWithPreview
           tgsUrl={ANIMATED_STICKERS_PATHS.yeee}
           previewUrl={ANIMATED_STICKERS_PATHS.yeeePreview}
@@ -366,16 +389,13 @@ function PostQuantumModal({
   }
 
   return (
-    <Transition
-      direction="auto"
-      name="slideFade"
-      className={buildClassName(modalStyles.transition, 'custom-scroll')}
-      slideClassName={buildClassName(styles.slide, modalStyles.transitionSlide)}
-      activeKey={currentStep}
-      shouldCleanup
+    <Modal
+      isOpen={isOpen}
+      isCompact
+      onClose={handleClose}
     >
-      {renderContent}
-    </Transition>
+      {renderContent()}
+    </Modal>
   );
 }
 
