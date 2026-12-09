@@ -122,7 +122,7 @@ export async function submitPostQuantumRegistration(
   });
 
   if ('error' in result) {
-    return { transactionHash: result.error };
+    throw new Error(result.error || 'Failed to submit post-quantum registration');
   }
 
   return { transactionHash: result.msgHashNormalized };

@@ -584,6 +584,12 @@ function Settings({
                   <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
                 </div>
               </div>
+              <div className={styles.item} onClick={handleOpenPostQuantumModal}>
+                <img className={styles.menuIcon} src={aboutImg} alt={lang('Create Post-Quantum Keys')} />
+                {lang('Create Post-Quantum Keys')}
+
+                <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
+              </div>
             </div>
           )}
 
@@ -724,7 +730,6 @@ function Settings({
             isAutoUpdateEnabled={isAutoUpdateEnabled}
             onAutoUpdateEnabledToggle={handleAutoUpdateEnabledToggle}
             onSettingsClose={handleCloseSettings}
-            onPostQuantumOpen={handleOpenPostQuantumModal}
           />
         );
       case SettingsState.Dapps:

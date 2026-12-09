@@ -72,8 +72,9 @@ function PostQuantumModal({
   const [data, setData] = useState<ModalData>(INITIAL_DATA);
   const [currentStep, setCurrentStep] = useState<PQ_STEPS>(PQ_STEPS.generating);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [hasPassword, setHasPassword] = useState<boolean | null>(null);
 
-  // Store password from in-memory store for use in submission
+  // Store password for use in submission
   const passwordRef = useRef<string>('');
   // Store prepared data for retry when password is provided
   const preparedDataRef = useRef<{
@@ -83,27 +84,7 @@ function PostQuantumModal({
     amount: bigint;
   } | null>(null);
 
-  // On modal open, fetch password and prepare keys automatically if available
-  useEffect(() => {
-    if (isOpen) {
-      setData(INITIAL_DATA);
-      setCurrentStep(PQ_STEPS.generating);
-      setIsGenerating(true);
-      preparedDataRef.current = null;
-
-      void getInMemoryPassword().then(async (password) => {
-        if (!password) {
-          // No password available — stay in generating state, wait for user to click submit
-          setIsGenerating(false);
-          return;
-        }
-
-        passwordRef.current = password;
-        await prepareKeys(password);
-      });
-    }
-  }, [isOpen, currentAccountId]);
-
+  // Prepare keys with the given password — returns void but updates state
   const prepareKeys = useCallback(async (password: string) => {
     try {
       const result = await callApiWithThrow(
@@ -138,6 +119,36 @@ function PostQuantumModal({
     }
   }, [currentAccountId]);
 
+  // On modal open, check for password and prepare keys automatically if available
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    // Reset state on open
+    setData(INITIAL_DATA);
+    setCurrentStep(PQ_STEPS.generating);
+    setIsGenerating(true);
+    setHasPassword(null);
+    preparedDataRef.current = null;
+    passwordRef.current = '';
+
+    // Check for in-memory password
+    void getInMemoryPassword().then((password) => {
+      if (password) {
+        setHasPassword(true);
+        passwordRef.current = password;
+        // Await the promise to properly handle errors
+        void prepareKeys(password).catch(() => {
+          // Error is already handled inside prepareKeys via setState
+        });
+      } else {
+        setHasPassword(false);
+        setIsGenerating(false);
+      }
+    });
+  }, [isOpen, currentAccountId, prepareKeys]);
+
   const handleConfirm = useLastCallback(async () => {
     setIsGenerating(true);
     setData((prev: ModalData) => ({ ...prev, error: '' }));
@@ -170,35 +181,11 @@ function PostQuantumModal({
 
   const handlePasswordSubmit = useLastCallback(async (password: string) => {
     passwordRef.current = password;
+    setHasPassword(true);
+    setIsGenerating(true);
 
-    // First prepare keys with the provided password
+    // Await prepareKeys to ensure state updates propagate
     await prepareKeys(password);
-
-    // Then submit
-    if (preparedDataRef.current) {
-      try {
-        const result = await callApiWithThrow(
-          'submitPostQuantumRegistration',
-          currentAccountId,
-          password,
-          preparedDataRef.current.mlDsa44HashHex,
-          preparedDataRef.current.slhDsaHashHex,
-        );
-
-        if (result) {
-          setData((prev: ModalData) => ({
-            ...prev,
-            transactionHash: result.transactionHash,
-          }));
-          setCurrentStep(PQ_STEPS.success);
-        }
-      } catch (err: any) {
-        setData((prev: ModalData) => ({
-          ...prev,
-          error: err.message || 'Failed to submit registration',
-        }));
-      }
-    }
   });
 
   const handleClose = useLastCallback(() => {
@@ -253,10 +240,29 @@ function PostQuantumModal({
         <p className={styles.description}>
           {lang('Post-Quantum Keys Description')}
         </p>
-        <div className={styles.generating}>
-          <i className={buildClassName(styles.spinner, 'icon-loading')} aria-hidden />
-          <span>{lang('Post-Quantum Modal:generating')}</span>
-        </div>
+        {hasPassword === false ? (
+          <>
+            <div className={styles.generating}>
+              <i className={buildClassName(styles.spinner, 'icon-loading')} aria-hidden />
+              <span>{lang('Post-Quantum Modal:generating')}</span>
+            </div>
+            <div className={styles.passwordFormContainer}>
+              <PasswordForm
+                isActive={isOpen && currentStep === PQ_STEPS.generating}
+                operationType="pqRegister"
+                submitLabel={lang('Post-Quantum Modal:signAndPublish')}
+                onCancel={handleClose}
+                onSubmit={handlePasswordSubmit}
+                onUpdate={() => {}}
+              />
+            </div>
+          </>
+        ) : (
+          <div className={styles.generating}>
+            <i className={buildClassName(styles.spinner, 'icon-loading')} aria-hidden />
+            <span>{lang('Post-Quantum Modal:generating')}</span>
+          </div>
+        )}
         {data.error && (
           <div className={styles.error}>{data.error}</div>
         )}
@@ -270,7 +276,7 @@ function PostQuantumModal({
           <Button
             isPrimary
             className={modalStyles.button}
-            isDisabled={isGenerating}
+            isDisabled={isGenerating || hasPassword === false}
             onClick={handleConfirm}
           >
             {isGenerating ? '...' : lang('Post-Quantum Modal:signAndPublish')}
@@ -428,18 +434,6 @@ function PostQuantumModal({
       onClose={handleClose}
     >
       {renderContent()}
-      {currentStep === PQ_STEPS.generating && !passwordRef.current && (
-        <div className={styles.passwordOverlay}>
-          <PasswordForm
-            isActive={isOpen && currentStep === PQ_STEPS.generating}
-            operationType="pqRegister"
-            submitLabel={lang('Post-Quantum Modal:signAndPublish')}
-            onCancel={handleClose}
-            onSubmit={handlePasswordSubmit}
-            onUpdate={() => {}}
-          />
-        </div>
-      )}
     </Modal>
   );
 }

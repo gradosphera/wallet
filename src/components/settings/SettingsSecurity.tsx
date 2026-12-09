@@ -26,7 +26,6 @@ import {
   selectIsMultichainAccount,
   selectIsNativeBiometricAuthEnabled,
   selectIsPasswordPresent,
-  selectCanRegisterPostQuantumKeys,
 } from '../../global/selectors';
 import { getHasInMemoryPassword, getInMemoryPassword } from '../../util/authApi/inMemoryPasswordStore';
 import { getDoesUsePinPad, getIsNativeBiometricAuthSupported } from '../../util/biometrics';
@@ -93,7 +92,6 @@ interface OwnProps {
   isAutoUpdateEnabled: boolean;
   onAutoUpdateEnabledToggle: VoidFunction;
   onSettingsClose: VoidFunction;
-  onPostQuantumOpen?: VoidFunction;
 }
 
 interface StateProps {
@@ -109,7 +107,6 @@ interface StateProps {
   shouldShowBackup: boolean;
   isLoading?: boolean;
   currentAccountId: string;
-  canRegisterPostQuantumKeys: boolean;
 }
 
 const INITIAL_CHANGE_PASSWORD_SLIDE = getDoesUsePinPad() ? SLIDES.createNewPin : SLIDES.newPassword;
@@ -133,8 +130,6 @@ function SettingsSecurity({
   onAutoUpdateEnabledToggle,
   isLoading,
   shouldShowBackup,
-  canRegisterPostQuantumKeys,
-  onPostQuantumOpen,
 }: OwnProps & StateProps) {
   const {
     setIsPinAccepted,
@@ -333,10 +328,6 @@ function SettingsSecurity({
     setIsAllowSuspiciousActions({ isEnabled: !isAllowSuspiciousActions });
   });
 
-  const handleOpenPostQuantumModal = useLastCallback(() => {
-    onPostQuantumOpen?.();
-  });
-
   // Biometrics
   const handleBiometricAuthToggle = useLastCallback(() => {
     if (isBiometricAuthEnabled) {
@@ -409,20 +400,6 @@ function SettingsSecurity({
           className={buildClassName(styles.content, 'custom-scroll')}
           onScroll={handleContentScroll}
         >
-          {canRegisterPostQuantumKeys && (
-            <div className={buildClassName(styles.block, styles.settingsBlockWithDescription)}>
-              <div
-                className={buildClassName(styles.item)}
-                onClick={handleOpenPostQuantumModal}
-              >
-                <img className={styles.menuIcon} src={biometricsImg} alt={lang('Create Post-Quantum Keys')} />
-                {lang('Create Post-Quantum Keys')}
-
-                <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
-              </div>
-            </div>
-          )}
-
           {shouldShowBackup && (
             <div className={styles.settingsBlock}>
               <div className={buildClassName(styles.item)} onClick={handleOpenBackupWallet}>
@@ -874,7 +851,6 @@ export default memo(withGlobal<OwnProps>((global): StateProps => {
   const isAllowSuspiciousActions = selectIsAllowSuspiciousActions(global, global.currentAccountId!);
   const isMultichainAccount = selectIsMultichainAccount(global, global.currentAccountId!);
   const isMnemonicAccount = selectIsMnemonicAccount(global);
-  const canRegisterPostQuantumKeys = selectCanRegisterPostQuantumKeys(global);
 
   return {
     isBiometricAuthEnabled,
@@ -889,6 +865,5 @@ export default memo(withGlobal<OwnProps>((global): StateProps => {
     shouldShowBackup: isMnemonicAccount,
     isLoading: global.auth.isLoading,
     currentAccountId: global.currentAccountId!,
-    canRegisterPostQuantumKeys,
   };
 })(SettingsSecurity));
