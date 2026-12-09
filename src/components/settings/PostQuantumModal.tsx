@@ -110,9 +110,11 @@ function PostQuantumModal({
         setCurrentStep(PQ_STEPS.confirm);
       }
     } catch (err: any) {
+      console.error('[PostQuantumModal] prepareKeys error:', err);
+      const errorMessage = err?.message || err?.error?.message || 'Не удалось подготовить регистрацию. Попробуйте ещё раз.';
       setData((prev: ModalData) => ({
         ...prev,
-        error: err.message || 'Failed to prepare registration',
+        error: errorMessage,
       }));
     } finally {
       setIsGenerating(false);
@@ -133,20 +135,27 @@ function PostQuantumModal({
     preparedDataRef.current = null;
     passwordRef.current = '';
 
+    let cancelled = false;
+
     // Check for in-memory password
     void getInMemoryPassword().then((password) => {
+      if (cancelled) return;
+
       if (password) {
         setHasPassword(true);
         passwordRef.current = password;
-        // Await the promise to properly handle errors
         void prepareKeys(password).catch(() => {
-          // Error is already handled inside prepareKeys via setState
+          // Error is already handled inside prepareKeys
         });
       } else {
         setHasPassword(false);
         setIsGenerating(false);
       }
     });
+
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, currentAccountId, prepareKeys]);
 
   const handleConfirm = useLastCallback(async () => {
@@ -266,22 +275,6 @@ function PostQuantumModal({
         {data.error && (
           <div className={styles.error}>{data.error}</div>
         )}
-        <div className={buildClassName(modalStyles.buttons, styles.buttons)}>
-          <Button
-            className={modalStyles.button}
-            onClick={handleClose}
-          >
-            {lang('Cancel')}
-          </Button>
-          <Button
-            isPrimary
-            className={modalStyles.button}
-            isDisabled={isGenerating || hasPassword === false}
-            onClick={handleConfirm}
-          >
-            {isGenerating ? '...' : lang('Post-Quantum Modal:signAndPublish')}
-          </Button>
-        </div>
       </div>
     );
   }
