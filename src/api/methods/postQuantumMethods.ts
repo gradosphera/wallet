@@ -35,9 +35,6 @@ export async function preparePostQuantumRegistration(
   amount: bigint;
 }> {
   const mnemonic = await fetchMnemonic(accountId, password);
-  if (!mnemonic) {
-    throw new Error('Failed to fetch mnemonic');
-  }
 
   // Derive post-quantum key hashes
   const { mlDsa44HashHex, slhDsaHashHex } = await derivePostQuantumKeyHashes(mnemonic, password);

@@ -119,7 +119,7 @@ export async function submitTransfer(options: ApiSubmitTransferOptions): Promise
     // todo: Check that the amount ≤ the token balance (in case of a token transfer)
 
     const mnemonic = await getMnemonic(accountId, password, account);
-    const privateKey = tronWeb.fromMnemonic(mnemonic!.join(' ')).privateKey.slice(2);
+    const privateKey = tronWeb.fromMnemonic(mnemonic.join(' ')).privateKey.slice(2);
 
     if (tokenAddress) {
       const { transaction } = await buildTrc20Transfer(tronWeb, {
