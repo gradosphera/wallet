@@ -19,6 +19,10 @@ export function setReliableTimeout(callback: NoneToVoidFunction, delay: number):
     }
   };
 
+  if (typeof window === 'undefined' || !window.setInterval) {
+    return () => {};
+  }
+
   intervalId = window.setInterval(() => {
     if (isCleared) return;
     if (Date.now() - startTime >= delay) {

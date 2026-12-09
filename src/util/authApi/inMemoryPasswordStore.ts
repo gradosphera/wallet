@@ -31,8 +31,16 @@ function resetTimeout() {
   }, AUTO_CONFIRM_DURATION_MINUTES * MINUTE);
 }
 
+function isCryptoAvailable(): boolean {
+  return typeof window !== 'undefined' && !!window.crypto?.subtle;
+}
+
 async function initEncryptionKey(): Promise<CryptoKey> {
   if (encryptionKey) return encryptionKey;
+
+  if (!isCryptoAvailable()) {
+    throw new Error('Web Crypto API is not available');
+  }
 
   encryptionKey = await window.crypto.subtle.generateKey(
     {
@@ -46,10 +54,16 @@ async function initEncryptionKey(): Promise<CryptoKey> {
   return encryptionKey;
 }
 
-void initEncryptionKey();
+if (typeof window !== 'undefined') {
+  void initEncryptionKey();
+}
 
 async function encryptPassword(password: string): Promise<EncryptedPasswordData> {
   const key = await initEncryptionKey();
+
+  if (!isCryptoAvailable()) {
+    throw new Error('Web Crypto API is not available');
+  }
 
   const encoder = new TextEncoder();
   const passwordData = encoder.encode(password);
@@ -70,6 +84,10 @@ async function encryptPassword(password: string): Promise<EncryptedPasswordData>
 
 async function decryptPassword(encryptedData: EncryptedPasswordData): Promise<string> {
   const key = await initEncryptionKey();
+
+  if (!isCryptoAvailable()) {
+    throw new Error('Web Crypto API is not available');
+  }
 
   const decryptedData = await window.crypto.subtle.decrypt(
     {

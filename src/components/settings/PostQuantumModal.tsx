@@ -85,7 +85,7 @@ function PostQuantumModal({
         if (!password) {
           setData((prev: ModalData) => ({
             ...prev,
-            error: lang('Password not available. Please re-enter your password in Security settings.'),
+            error: lang('Password not available'),
           }));
           setIsGenerating(false);
           return;
