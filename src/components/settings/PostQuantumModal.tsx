@@ -19,12 +19,14 @@ import { ANIMATED_STICKERS_PATHS } from '../ui/helpers/animatedAssets';
 import AnimatedIconWithPreview from '../ui/AnimatedIconWithPreview';
 import Button from '../ui/Button';
 import Modal from '../ui/Modal';
+import PasswordForm from '../ui/PasswordForm';
 
 import modalStyles from '../ui/Modal.module.scss';
 import styles from './PostQuantumModal.module.scss';
 
 export enum PQ_STEPS {
-  confirm = 0,
+  generating = 0,
+  confirm,
   success,
 }
 
@@ -68,58 +70,73 @@ function PostQuantumModal({
   const lang = useLang();
 
   const [data, setData] = useState<ModalData>(INITIAL_DATA);
-  const [currentStep, setCurrentStep] = useState<PQ_STEPS>(PQ_STEPS.confirm);
+  const [currentStep, setCurrentStep] = useState<PQ_STEPS>(PQ_STEPS.generating);
   const [isGenerating, setIsGenerating] = useState(false);
 
   // Store password from in-memory store for use in submission
   const passwordRef = useRef<string>('');
+  // Store prepared data for retry when password is provided
+  const preparedDataRef = useRef<{
+    mlDsa44HashHex: string;
+    slhDsaHashHex: string;
+    fee: bigint;
+    amount: bigint;
+  } | null>(null);
 
-  // On modal open, fetch password and prepare keys automatically
+  // On modal open, fetch password and prepare keys automatically if available
   useEffect(() => {
     if (isOpen) {
       setData(INITIAL_DATA);
-      setCurrentStep(PQ_STEPS.confirm);
+      setCurrentStep(PQ_STEPS.generating);
       setIsGenerating(true);
+      preparedDataRef.current = null;
 
       void getInMemoryPassword().then(async (password) => {
         if (!password) {
-          setData((prev: ModalData) => ({
-            ...prev,
-            error: lang('Password not available'),
-          }));
+          // No password available — stay in generating state, wait for user to click submit
           setIsGenerating(false);
           return;
         }
 
         passwordRef.current = password;
-
-        try {
-          const result = await callApiWithThrow(
-            'preparePostQuantumRegistration',
-            currentAccountId,
-            password,
-          );
-
-          if (result) {
-            setData((prev: ModalData) => ({
-              ...prev,
-              mlDsa44HashHex: result.mlDsa44HashHex,
-              slhDsaHashHex: result.slhDsaHashHex,
-              fee: result.fee,
-              amount: result.amount,
-            }));
-          }
-        } catch (err: any) {
-          setData((prev: ModalData) => ({
-            ...prev,
-            error: err.message || 'Failed to prepare registration',
-          }));
-        } finally {
-          setIsGenerating(false);
-        }
+        await prepareKeys(password);
       });
     }
-  }, [isOpen, currentAccountId, lang]);
+  }, [isOpen, currentAccountId]);
+
+  const prepareKeys = useCallback(async (password: string) => {
+    try {
+      const result = await callApiWithThrow(
+        'preparePostQuantumRegistration',
+        currentAccountId,
+        password,
+      );
+
+      if (result) {
+        preparedDataRef.current = {
+          mlDsa44HashHex: result.mlDsa44HashHex,
+          slhDsaHashHex: result.slhDsaHashHex,
+          fee: result.fee,
+          amount: result.amount,
+        };
+        setData((prev: ModalData) => ({
+          ...prev,
+          mlDsa44HashHex: result.mlDsa44HashHex,
+          slhDsaHashHex: result.slhDsaHashHex,
+          fee: result.fee,
+          amount: result.amount,
+        }));
+        setCurrentStep(PQ_STEPS.confirm);
+      }
+    } catch (err: any) {
+      setData((prev: ModalData) => ({
+        ...prev,
+        error: err.message || 'Failed to prepare registration',
+      }));
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [currentAccountId]);
 
   const handleConfirm = useLastCallback(async () => {
     setIsGenerating(true);
@@ -151,6 +168,39 @@ function PostQuantumModal({
     }
   });
 
+  const handlePasswordSubmit = useLastCallback(async (password: string) => {
+    passwordRef.current = password;
+
+    // First prepare keys with the provided password
+    await prepareKeys(password);
+
+    // Then submit
+    if (preparedDataRef.current) {
+      try {
+        const result = await callApiWithThrow(
+          'submitPostQuantumRegistration',
+          currentAccountId,
+          password,
+          preparedDataRef.current.mlDsa44HashHex,
+          preparedDataRef.current.slhDsaHashHex,
+        );
+
+        if (result) {
+          setData((prev: ModalData) => ({
+            ...prev,
+            transactionHash: result.transactionHash,
+          }));
+          setCurrentStep(PQ_STEPS.success);
+        }
+      } catch (err: any) {
+        setData((prev: ModalData) => ({
+          ...prev,
+          error: err.message || 'Failed to submit registration',
+        }));
+      }
+    }
+  });
+
   const handleClose = useLastCallback(() => {
     onClose();
   });
@@ -166,6 +216,8 @@ function PostQuantumModal({
 
   function renderContent(): TeactNode {
     switch (currentStep) {
+      case PQ_STEPS.generating:
+        return renderGeneratingStep();
       case PQ_STEPS.confirm:
         return renderConfirmStep();
       case PQ_STEPS.success:
@@ -173,6 +225,59 @@ function PostQuantumModal({
       default:
         return undefined;
     }
+  }
+
+  function renderGeneratingStep(): TeactNode {
+    return (
+      <div className={buildClassName(modalStyles.transitionContent, styles.stepContent, styles.confirmStep)}>
+        <div className={styles.header}>
+          <Button
+            isRound
+            className={modalStyles.closeButton}
+            ariaLabel={lang('Close')}
+            onClick={handleClose}
+          >
+            <i className={buildClassName(modalStyles.closeIcon, 'icon-close')} aria-hidden />
+          </Button>
+          <span className={styles.title}>{lang('Post-Quantum Keys')}</span>
+        </div>
+        <AnimatedIconWithPreview
+          tgsUrl={ANIMATED_STICKERS_PATHS.guard}
+          previewUrl={ANIMATED_STICKERS_PATHS.guardPreview}
+          play
+          size={ANIMATED_STICKER_BIG_SIZE_PX}
+          nonInteractive
+          noLoop={false}
+          className={styles.sticker}
+        />
+        <p className={styles.description}>
+          {lang('Post-Quantum Keys Description')}
+        </p>
+        <div className={styles.generating}>
+          <i className={buildClassName(styles.spinner, 'icon-loading')} aria-hidden />
+          <span>{lang('Post-Quantum Modal:generating')}</span>
+        </div>
+        {data.error && (
+          <div className={styles.error}>{data.error}</div>
+        )}
+        <div className={buildClassName(modalStyles.buttons, styles.buttons)}>
+          <Button
+            className={modalStyles.button}
+            onClick={handleClose}
+          >
+            {lang('Cancel')}
+          </Button>
+          <Button
+            isPrimary
+            className={modalStyles.button}
+            isDisabled={isGenerating}
+            onClick={handleConfirm}
+          >
+            {isGenerating ? '...' : lang('Post-Quantum Modal:signAndPublish')}
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   function renderConfirmStep(): TeactNode {
@@ -323,6 +428,18 @@ function PostQuantumModal({
       onClose={handleClose}
     >
       {renderContent()}
+      {currentStep === PQ_STEPS.generating && !passwordRef.current && (
+        <div className={styles.passwordOverlay}>
+          <PasswordForm
+            isActive={isOpen && currentStep === PQ_STEPS.generating}
+            operationType="pqRegister"
+            submitLabel={lang('Post-Quantum Modal:signAndPublish')}
+            onCancel={handleClose}
+            onSubmit={handlePasswordSubmit}
+            onUpdate={() => {}}
+          />
+        </div>
+      )}
     </Modal>
   );
 }

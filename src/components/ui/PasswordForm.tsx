@@ -46,7 +46,7 @@ import modalStyles from './Modal.module.scss';
 import styles from './PasswordForm.module.scss';
 
 type OperationType = 'transfer' | 'sending' | 'staking' | 'unstaking' | 'swap'
-  | 'unfreeze' | 'passcode' | 'unlock' | 'claim' | 'turnOnBiometrics' | 'mintCard';
+  | 'unfreeze' | 'passcode' | 'unlock' | 'claim' | 'turnOnBiometrics' | 'mintCard' | 'pqRegister';
 
 interface OwnProps {
   isActive: boolean;
@@ -302,6 +302,8 @@ function PasswordForm({
         return 'Confirm Rewards Claim';
       case 'mintCard':
         return 'Confirm Upgrading';
+      case 'pqRegister':
+        return 'Confirm Post-Quantum Keys Registration';
       default:
         return 'Confirm Action';
     }

@@ -188,3 +188,15 @@
   color: var(--color-success);
   margin: 8px 0 0;
 }
+
+// Password overlay
+.passwordOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background);
+  z-index: 10;
+  border-radius: inherit;
+}
