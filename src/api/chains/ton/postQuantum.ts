@@ -1,7 +1,6 @@
 import { Cell, beginCell, Address } from '@ton/core';
 
 import { sha512_sync, mnemonicToMlDsa44Seed, mnemonicToSlhDsaSha2_192sSeed } from '@ton/crypto';
-import { mlDsa44, slhDsaSha2_192s } from '@ton/crypto/post-quantum.mjs';
 
 // RSVK v2 opcodes (ASCII "RSVK")
 const RSVK_V2_OPCODE = 0x5253564b;
@@ -39,6 +38,9 @@ export async function derivePostQuantumKeyHashes(
     // Derive seeds (32 bytes for ML-DSA-44, 72 bytes for SLH-DSA-SHA2-192s)
     seed32 = await mnemonicToMlDsa44Seed(mnemonic, password ?? null);
     seed72 = await mnemonicToSlhDsaSha2_192sSeed(mnemonic, password ?? null);
+
+    // Dynamic import to avoid SSR/window issues in Web Worker context
+    const { mlDsa44, slhDsaSha2_192s } = await import('@ton/crypto/post-quantum.mjs');
 
     // Derive public keys from seeds
     const mlDsa44PubKey = mlDsa44.publicKeyFromSeed(seed32 as Uint8Array);

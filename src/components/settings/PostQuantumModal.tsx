@@ -151,6 +151,13 @@ function PostQuantumModal({
         setHasPassword(false);
         setIsGenerating(false);
       }
+    }).catch((err) => {
+      // If getInMemoryPassword throws an error
+      if (!cancelled) {
+        console.error('[PostQuantumModal] getInMemoryPassword error:', err);
+        setHasPassword(false);
+        setIsGenerating(false);
+      }
     });
 
     return () => {
@@ -258,6 +265,7 @@ function PostQuantumModal({
             <div className={styles.passwordFormContainer}>
               <PasswordForm
                 isActive={isOpen && currentStep === PQ_STEPS.generating}
+                isLoading={isGenerating}
                 operationType="pqRegister"
                 submitLabel={lang('Post-Quantum Modal:signAndPublish')}
                 onCancel={handleClose}
