@@ -14,11 +14,11 @@ const SLH_DSA_TAG = 0x01;
 // Bit sizes
 const OPCODE_BITS = 32;
 const ML_DSA_44_TAG_BITS = 48;
-const ADDRESS_BITS = 267; // MsgAddressInt for TON
+const ADDRESS_BITS = 266; // MsgAddressInt: 2 (anycast) + 8 (workchain) + 256 (hash)
 const SHA512_BITS = 512;
 const SLH_DSA_TAG_BITS = 8;
 
-// Total root cell: 32 + 48 + 267 + 512 = 859 bits + 1 ref
+// Total root cell: 32 + 48 + 266 + 512 = 858 bits + 1 ref
 const ROOT_CELL_BITS = OPCODE_BITS + ML_DSA_44_TAG_BITS + ADDRESS_BITS + SHA512_BITS;
 // Total ref cell: 8 + 512 = 520 bits + 0 refs
 const REF_CELL_BITS = SLH_DSA_TAG_BITS + SHA512_BITS;
@@ -68,7 +68,7 @@ export async function derivePostQuantumKeyHashes(
  * Root cell structure (859 bits + 1 ref):
  *   - opcode (32 bits): 0x5253564b ("RSVK")
  *   - ML-DSA-44 tag (48 bits): 6 bytes
- *   - wallet address (267 bits): MsgAddressInt
+ *   - wallet address (266 bits): MsgAddressInt
  *   - SHA-512 ML-DSA-44 hash (512 bits): 64 bytes
  *
  * Ref cell structure (520 bits + 0 refs):
@@ -120,12 +120,12 @@ export function buildReserveKeysV2Cell(
 }
 
 /**
- * Convert a TON Address string to its MsgAddressInt bit representation (267 bits).
+ * Convert a TON Address string to its MsgAddressInt bit representation (266 bits).
  * MsgAddressInt format:
  *   - 2 bits: anycast info (0)
  *   - 8 bits: workchain id (0 for regular accounts)
  *   - 256 bits: address hash (32 bytes)
- * Total: 267 bits
+ * Total: 266 bits
  */
 function addressToBitsCell(addressStr: string): (builder: any) => void {
   return (builder: any) => {
