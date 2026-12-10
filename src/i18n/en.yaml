@@ -813,6 +813,7 @@ Selling NFT: Selling NFT
 $sell_nft_action: Sell NFT
 Receiving: Receiving
 $receive_action: Receive
+$post_quantum_registration_action: Register Post-Quantum Keys
 Card Palette: Card Palette
 Choose a card palette available for BLAGO holders: Choose a card palette available for BLAGO holders
 Change Palette: Change Palette

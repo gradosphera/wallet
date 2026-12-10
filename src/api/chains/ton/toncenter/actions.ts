@@ -19,6 +19,7 @@ import type {
   CallContractAction,
   ChangeDnsAction,
   ContractDeployAction,
+  CreatePqKeysAction,
   DeleteDnsAction,
   DexDepositLiquidityAction,
   DexSlug,
@@ -212,6 +213,10 @@ function parseAction(action: AnyAction, options: ParseOptions): ApiActivity[] {
       result = [parseTonTransfer(action, options)];
       break;
     }
+    case 'create_pq_keys': {
+      result = [parseCreatePqKeys(action, options)];
+      break;
+    }
     case 'call_contract': {
       result = [parseCallContract(action, options)];
       break;
@@ -305,6 +310,16 @@ function parseTonTransfer(action: TonTransferAction, options: ParseOptions): Api
     slug: TONCOIN.slug,
     comment,
     encryptedComment,
+  };
+}
+
+function parseCreatePqKeys(action: CreatePqKeysAction, options: ParseOptions): ApiTransactionActivity {
+  const { walletAddress } = options;
+
+  return {
+    ...parseCommonFields(action, options, walletAddress, walletAddress, 0),
+    slug: TONCOIN.slug,
+    type: 'postQuantumRegistration',
   };
 }
 

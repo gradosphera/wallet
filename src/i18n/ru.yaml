@@ -820,6 +820,7 @@ Selling NFT: Продажа NFT
 $sell_nft_action: Продажа NFT
 Receiving: Получение
 $receive_action: Получение
+$post_quantum_registration_action: Регистрация постквантовых ключей
 Card Palette: Палитра карточки
 Choose a card palette available for BLAGO holders: Выберите палитру карточки, доступную держателям жетона Благо
 Change Palette: Изменить палитру
@@ -970,7 +971,7 @@ Post-Quantum Keys: Постквантовые ключи
 Post-Quantum Modal:generating: Генерация постквантовых ключей...
 Post-Quantum Modal:mlDsa44Hash: ML-DSA-44 (SHA-512)
 Post-Quantum Modal:slhDsaHash: SLH-DSA-SHA2-192s (SHA-512)
-Post-Quantum Modal:signAndPublish: Подписать и опубликовать
+Post-Quantum Modal:signAndPublish: Опубликовать
 Post-Quantum Modal:confirmAndSend: Подтвердить и отправить
 Post-Quantum Modal:success: Постквантовые ключи успешно зарегистрированы
 Post-Quantum Modal:copyHash: Скопировать хеш

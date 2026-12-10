@@ -74,6 +74,7 @@ export type ApiTransactionType = 'stake' | 'unstake' | 'unstakeRequest'
   | 'mint' | 'burn' | 'auctionBid' | 'nftTrade'
   | 'dnsChangeAddress' | 'dnsChangeSite' | 'dnsChangeSubdomains' | 'dnsChangeStorage' | 'dnsDelete' | 'dnsRenew'
   | 'liquidityDeposit' | 'liquidityWithdraw'
+  | 'postQuantumRegistration'
   | undefined;
 
 export interface ApiTransaction {
