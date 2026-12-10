@@ -441,7 +441,6 @@ export default function createConfig(
       }),
       new ProvidePlugin({
         Buffer: ['buffer', 'Buffer'],
-        window: path.resolve(__dirname, 'src/util/windowPolyfill.ts'),
       }),
       new ProvidePlugin({
         process: 'process/browser',
