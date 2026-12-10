@@ -378,9 +378,12 @@ const RSVK_V2_OPCODE_HEX = '5253564b';
 export type CreatePqKeysAction = BaseAction & {
   type: 'create_pq_keys';
   details: {
+    wallet: string;
+    value: string;
     version: 2;
-    mlDsa44Hash: string; // 128 hex-символов (SHA-512 of ML-DSA-44 public key)
-    slhDsaHash: string; // 128 hex-символов (SHA-512 of SLH-DSA-SHA2-192s public key)
+    network_global_id: number;
+    ml_dsa_44_hash: string; // 128 hex-символов (SHA-512 of ML-DSA-44 public key)
+    slh_dsa_sha2_192s_hash: string; // 128 hex-символов (SHA-512 of SLH-DSA-SHA2-192s public key)
   };
 };
 

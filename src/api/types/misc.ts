@@ -102,6 +102,13 @@ export interface ApiTransaction {
   nft?: ApiNft;
   /** 'pending' if awaiting confirmation by the blockchain */
   status: 'pending' | 'completed' | 'failed';
+  /** Present for post-quantum key registration activities */
+  reserveKeyRegistration?: {
+    wallet: string;
+    networkGlobalId: number;
+    mlHash: string;
+    slhHash: string;
+  };
 }
 
 export type ApiTransactionMetadata = ApiAddressInfo;
