@@ -309,9 +309,6 @@ export default function createConfig(
         'bn.js': path.join(__dirname, 'node_modules/bn.js/lib/bn.js'),
         // By default, the bundle for Node is imported
         tronweb: path.join(__dirname, 'node_modules/tronweb/dist/TronWeb.js'),
-        // Patch @ton/crypto-primitives to use `self` instead of `window` in Web Worker context.
-        // The original package uses `window.crypto` directly, which is not available in workers.
-        '@ton/crypto-primitives': path.resolve(__dirname, 'src/util/cryptoPolyfill.ts'),
       },
     },
 
@@ -444,6 +441,7 @@ export default function createConfig(
       }),
       new ProvidePlugin({
         Buffer: ['buffer', 'Buffer'],
+        window: path.resolve(__dirname, 'src/util/windowPolyfill.ts'),
       }),
       new ProvidePlugin({
         process: 'process/browser',
