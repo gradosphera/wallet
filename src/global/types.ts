@@ -77,7 +77,7 @@ export type DialogType = {
   };
 };
 
-export type LangCode = 'ru';
+export type LangCode = 'ru' | 'en';
 
 export interface LangItem {
   langCode: LangCode;

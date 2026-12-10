@@ -18,6 +18,7 @@ function isIPad() {
 }
 
 function getBrowserLanguage(): LangCode {
+  // Default to Russian; Telegram language is detected separately in telegram/index.ts
   return 'ru';
 }
 

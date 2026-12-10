@@ -90,12 +90,13 @@ export async function setLanguage(langCode: LangCode, callback?: NoneToVoidFunct
   // Fallback to local language pack if remote fetch fails.
   // This can happen in Telegram app, electron, or when network is unavailable.
   if (!newLangPack) {
-    // Use Russian language pack as fallback for Russian language
     if (langCode === 'ru') {
       newLangPack = ruLangPack;
-    } else {
-      // Default to English for other languages
+    } else if (langCode === 'en') {
       newLangPack = defaultLangPack;
+    } else {
+      // Fallback to Russian for any other language
+      newLangPack = ruLangPack;
     }
   }
 

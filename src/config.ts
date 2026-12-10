@@ -242,6 +242,12 @@ export const LANG_LIST: LangItem[] = [
     nativeName: 'Русский',
     rtl: false,
   },
+  {
+    langCode: 'en',
+    name: 'English',
+    nativeName: 'English',
+    rtl: false,
+  },
 ];
 
 export const IS_STAKING_DISABLED = IS_CORE_WALLET;
