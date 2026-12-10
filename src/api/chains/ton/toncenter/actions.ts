@@ -77,6 +77,7 @@ import {
   JettonStakingOpCode,
   OpCode,
   OUR_FEE_PAYLOAD_BOC,
+  RSVK_V2_OPCODE,
   TeleitemOpCode,
 } from '../constants';
 import { callToncenterV3 } from './other';
@@ -339,6 +340,8 @@ function parseCallContract(action: CallContractAction, options: ParseOptions): A
     type = 'bounced';
   } else if ([JettonStakingOpCode.UnstakeRequest, JettonStakingOpCode.ClaimRewards].includes(opCode)) {
     type = 'unstakeRequest';
+  } else if (opCode === RSVK_V2_OPCODE) {
+    type = 'postQuantumRegistration';
   } else if (common.toAddress !== walletAddress) {
     type = 'callContract';
   }
