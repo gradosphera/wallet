@@ -931,6 +931,8 @@
   "Post-Quantum Modal:recipient_value": "Сам себе (этот кошелёк)",
   "Post-Quantum Modal:amount": "Сумма",
   "Post-Quantum Modal:fee": "Комиссия сети",
+  "Post-Quantum Modal:prepareError": "Не удалось подготовить регистрацию. Попробуйте ещё раз.",
+  "Post-Quantum Modal:submitError": "Не удалось отправить регистрацию.",
   "Post-Quantum Registration": "Регистрация постквантовых ключей",
   "Registering Post-Quantum Keys": "Регистрация постквантовых ключей",
   "Post-Quantum Keys Registered": "Постквантовые ключи зарегистрированы",

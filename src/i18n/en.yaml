@@ -963,6 +963,8 @@ Post-Quantum Modal:recipient: Recipient
 Post-Quantum Modal:recipient_value: Self (this wallet)
 Post-Quantum Modal:amount: Amount
 Post-Quantum Modal:fee: Network fee
+Post-Quantum Modal:prepareError: Failed to prepare registration. Please try again.
+Post-Quantum Modal:submitError: Failed to submit registration.
 Post-Quantum Registration: Post-Quantum Keys Registration
 Registering Post-Quantum Keys: Registering Post-Quantum Keys
 Post-Quantum Keys Registered: Post-Quantum Keys Registered

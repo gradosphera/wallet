@@ -111,7 +111,7 @@ function PostQuantumModal({
       }
     } catch (err: any) {
       console.error('[PostQuantumModal] prepareKeys error:', err);
-      const errorMessage = err?.message || err?.error?.message || 'Не удалось подготовить регистрацию. Попробуйте ещё раз.';
+      const errorMessage = err?.message || err?.error?.message || lang('Post-Quantum Modal:prepareError');
       setData((prev: ModalData) => ({
         ...prev,
         error: errorMessage,
@@ -188,7 +188,7 @@ function PostQuantumModal({
     } catch (err: any) {
       setData((prev: ModalData) => ({
         ...prev,
-        error: err.message || 'Failed to submit registration',
+        error: err.message || lang('Post-Quantum Modal:submitError'),
       }));
     } finally {
       setIsGenerating(false);
