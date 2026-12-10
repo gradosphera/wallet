@@ -1,3 +1,5 @@
+import './workerPolyfill';
+
 import type {
   MethodArgs, Methods,
 } from '../../methods/types';

@@ -1,9 +1,6 @@
-import { Cell, beginCell } from '@ton/core';
-
-import type { Address } from '@ton/core';
+import { Cell, beginCell, Address } from '@ton/core';
 
 import { sha512_sync, mnemonicToMlDsa44Seed, mnemonicToSlhDsaSha2_192sSeed } from '@ton/crypto';
-import { mlDsa44, slhDsaSha2_192s } from '@ton/crypto/post-quantum.mjs';
 
 // RSVK v2 opcodes (ASCII "RSVK")
 const RSVK_V2_OPCODE = 0x5253564b;
@@ -17,11 +14,11 @@ const SLH_DSA_TAG = 0x01;
 // Bit sizes
 const OPCODE_BITS = 32;
 const ML_DSA_44_TAG_BITS = 48;
-const ADDRESS_BITS = 267; // MsgAddressInt for TON
+const ADDRESS_BITS = 266; // MsgAddressInt: 2 (anycast) + 8 (workchain) + 256 (hash)
 const SHA512_BITS = 512;
 const SLH_DSA_TAG_BITS = 8;
 
-// Total root cell: 32 + 48 + 267 + 512 = 859 bits + 1 ref
+// Total root cell: 32 + 48 + 266 + 512 = 858 bits + 1 ref
 const ROOT_CELL_BITS = OPCODE_BITS + ML_DSA_44_TAG_BITS + ADDRESS_BITS + SHA512_BITS;
 // Total ref cell: 8 + 512 = 520 bits + 0 refs
 const REF_CELL_BITS = SLH_DSA_TAG_BITS + SHA512_BITS;
@@ -41,6 +38,9 @@ export async function derivePostQuantumKeyHashes(
     // Derive seeds (32 bytes for ML-DSA-44, 72 bytes for SLH-DSA-SHA2-192s)
     seed32 = await mnemonicToMlDsa44Seed(mnemonic, password ?? null);
     seed72 = await mnemonicToSlhDsaSha2_192sSeed(mnemonic, password ?? null);
+
+    // Dynamic import to avoid SSR/window issues in Web Worker context
+    const { mlDsa44, slhDsaSha2_192s } = await import('@ton/crypto/post-quantum.mjs');
 
     // Derive public keys from seeds
     const mlDsa44PubKey = mlDsa44.publicKeyFromSeed(seed32 as Uint8Array);
@@ -68,7 +68,7 @@ export async function derivePostQuantumKeyHashes(
  * Root cell structure (859 bits + 1 ref):
  *   - opcode (32 bits): 0x5253564b ("RSVK")
  *   - ML-DSA-44 tag (48 bits): 6 bytes
- *   - wallet address (267 bits): MsgAddressInt
+ *   - wallet address (266 bits): MsgAddressInt
  *   - SHA-512 ML-DSA-44 hash (512 bits): 64 bytes
  *
  * Ref cell structure (520 bits + 0 refs):
@@ -76,19 +76,17 @@ export async function derivePostQuantumKeyHashes(
  *   - SHA-512 SLH-DSA hash (512 bits): 64 bytes
  */
 export function buildReserveKeysV2Cell(
-  walletAddress: Address,
+  walletAddress: string,
   mlDsa44Hash: Buffer,
   slhDsaHash: Buffer,
 ): Cell {
-  // Build ref cell first (520 bits, no refs)
-  const refPayload = Buffer.concat([
+  // Build ref cell first (520 bits, no refs) using builder API
+  const refCell = beginCell()
     // SLH-DSA tag (8 bits = 1 byte)
-    Buffer.from([SLH_DSA_TAG]),
+    .storeUint(SLH_DSA_TAG, SLH_DSA_TAG_BITS)
     // SHA-512 SLH-DSA hash (512 bits = 64 bytes)
-    slhDsaHash,
-  ]);
-
-  const refCell = Cell.fromBoc(refPayload)[0];
+    .storeBuffer(slhDsaHash)
+    .endCell();
 
   // Verify ref cell bit count
   if (refCell.bits.length !== REF_CELL_BITS) {
@@ -122,16 +120,20 @@ export function buildReserveKeysV2Cell(
 }
 
 /**
- * Convert a TON Address to its MsgAddressInt bit representation (267 bits).
+ * Convert a TON Address string to its MsgAddressInt bit representation (266 bits).
  * MsgAddressInt format:
  *   - 2 bits: anycast info (0)
  *   - 8 bits: workchain id (0 for regular accounts)
  *   - 256 bits: address hash (32 bytes)
- * Total: 267 bits
+ * Total: 266 bits
  */
-function addressToBitsCell(address: Address): (builder: any) => void {
+function addressToBitsCell(addressStr: string): (builder: any) => void {
   return (builder: any) => {
-    const addressBytes = Buffer.from(address.hash);
+    // Parse the friendly address to get the raw hash
+    // Address.parseFriendly returns { address: Address, isBounceable: boolean }
+    // The Address object has a hash property (Uint8Array) which is exactly what we need
+    const parsed = Address.parseFriendly(addressStr);
+    const addressBytes = Buffer.from(parsed.address.hash);
 
     // Write individual fields using the builder's store methods
     builder.storeUint(0, 2); // anycast info (2 bits, value 0)

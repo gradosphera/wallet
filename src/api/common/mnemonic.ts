@@ -139,7 +139,7 @@ export async function getMnemonic(accountId: string, password: string, account: 
   } catch (err) {
     logDebugError('getMnemonic', removeSensitiveDataFromError(err, sensitiveData));
 
-    return undefined;
+    throw new Error('Failed to decrypt mnemonic. Please re-enter your password.');
   }
 }
 

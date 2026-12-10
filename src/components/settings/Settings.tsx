@@ -82,6 +82,7 @@ import SettingsPushNotifications from './SettingsPushNotifications';
 import SettingsSecurity from './SettingsSecurity';
 import SettingsTokenList from './SettingsTokenList';
 import SettingsWalletVersion from './SettingsWalletVersion';
+import PostQuantumModal from './PostQuantumModal';
 
 import modalStyles from '../ui/Modal.module.scss';
 import styles from './Settings.module.scss';
@@ -176,6 +177,7 @@ function Settings({
 
   const transitionRef = useRef<HTMLDivElement>();
   const { renderingKey } = useModalTransitionKeys(state, isOpen);
+  const [isPostQuantumModalOpen, setIsPostQuantumModalOpen] = useState(false);
   const { disableSwipeToClose, enableSwipeToClose } = useTelegramMiniAppSwipeToClose(isOpen);
   const [clicksAmount, setClicksAmount] = useState<number>(isTestnet ? AMOUNT_OF_CLICKS_FOR_DEVELOPERS_MODE : 0);
   const prevRenderingKeyRef = useStateRef(usePrevious2(renderingKey));
@@ -186,6 +188,14 @@ function Settings({
   const [isLogOutModalOpened, openLogOutModal, closeLogOutModal] = useFlag();
   // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
   const isInitialScreen = renderingKey === SettingsState.Initial;
+
+  const handleOpenPostQuantumModal = useLastCallback(() => {
+    setIsPostQuantumModalOpen(true);
+  });
+
+  const handleClosePostQuantumModal = useLastCallback(() => {
+    setIsPostQuantumModalOpen(false);
+  });
 
   const activeLang = useMemo(() => LANG_LIST.find((l) => l.langCode === langCode), [langCode]);
 
@@ -574,6 +584,12 @@ function Settings({
                   <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
                 </div>
               </div>
+              <div className={styles.item} onClick={handleOpenPostQuantumModal}>
+                <img className={styles.menuIcon} src={aboutImg} alt={lang('Create Post-Quantum Keys')} />
+                {lang('Create Post-Quantum Keys')}
+
+                <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
+              </div>
             </div>
           )}
 
@@ -836,6 +852,11 @@ function Settings({
       />
       <LogOutModal isOpen={isLogOutModalOpened} onClose={handleCloseLogOutModal} />
       {IS_BIOMETRIC_AUTH_SUPPORTED && <Biometrics isInsideModal={isInsideModal} />}
+      <PostQuantumModal
+        isOpen={isPostQuantumModalOpen}
+        onClose={handleClosePostQuantumModal}
+        isInsideModal={isInsideModal}
+      />
     </div>
   );
 }

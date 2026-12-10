@@ -10,6 +10,7 @@ import { getPlatform } from './getPlatform';
 const TELEGRAM_MOBILE_PLATFORM = new Set(['android', 'android_x', 'ios']);
 
 function isIPad() {
+  if (typeof window === 'undefined') return false;
   const { userAgent, platform } = window.navigator;
   return platform === 'iPad'
     || userAgent.includes('iPad')
@@ -17,12 +18,13 @@ function isIPad() {
 }
 
 function getBrowserLanguage(): LangCode {
+  // Default to Russian; Telegram language is detected separately in telegram/index.ts
   return 'ru';
 }
 
 export const IS_PWA = (
-  window.matchMedia('(display-mode: standalone)').matches
-  || (window.navigator as any).standalone
+  (typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches)
+  || (typeof window !== 'undefined' && (window.navigator as any).standalone)
   || document.referrer.includes('android-app://')
 );
 
@@ -36,24 +38,24 @@ export const IS_SAFARI = /^((?!chrome|android).)*safari/i.test(navigator.userAge
 export const IS_OPERA = navigator.userAgent.includes(' OPR/');
 export const IS_EDGE = navigator.userAgent.includes(' Edg/');
 export const IS_FIREFOX = navigator.userAgent.includes('Firefox/');
-export const IS_TOUCH_ENV = window.matchMedia('(pointer: coarse)').matches;
-export const IS_CHROME_EXTENSION = Boolean(window.chrome?.system);
-export const IS_ELECTRON = Boolean(window.electron);
+export const IS_TOUCH_ENV = (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
+export const IS_CHROME_EXTENSION = (typeof window !== 'undefined' && Boolean(window.chrome?.system));
+export const IS_ELECTRON = (typeof window !== 'undefined' && Boolean(window.electron));
 export const IS_WEB = !IS_CAPACITOR && !IS_ELECTRON && !IS_EXTENSION && !IS_TELEGRAM_APP;
 export const DEFAULT_LANG_CODE = 'en';
 export const USER_AGENT_LANG_CODE = getBrowserLanguage();
-export const DPR = window.devicePixelRatio || 1;
+export const DPR = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
 export const IS_LEDGER_SUPPORTED = IS_CAPACITOR
   || !(IS_CORE_WALLET || IS_IOS || IS_FIREFOX_EXTENSION || IS_TELEGRAM_APP);
 export const IS_LEDGER_EXTENSION_TAB = global.location.hash.startsWith(DETACHED_TAB_URL);
 // Disable biometric auth on electron for now until this issue is fixed:
 // https://github.com/electron/electron/issues/24573
 export const IS_BIOMETRIC_AUTH_SUPPORTED = Boolean(
-  !IS_CAPACITOR && !IS_TELEGRAM_APP && window.navigator.credentials && (!IS_ELECTRON || IS_MAC_OS),
+  !IS_CAPACITOR && !IS_TELEGRAM_APP && (typeof window !== 'undefined' && window.navigator.credentials) && (!IS_ELECTRON || IS_MAC_OS),
 );
 export const IS_DELEGATED_BOTTOM_SHEET = IS_CAPACITOR && global.location.search.startsWith('?bottom-sheet');
 export const IS_DELEGATING_BOTTOM_SHEET = IS_CAPACITOR && IS_IOS && !IS_DELEGATED_BOTTOM_SHEET && !isIPad();
-export const IS_MULTITAB_SUPPORTED = 'BroadcastChannel' in window && !IS_LEDGER_EXTENSION_TAB;
+export const IS_MULTITAB_SUPPORTED = (typeof window !== 'undefined' && 'BroadcastChannel' in window) && !IS_LEDGER_EXTENSION_TAB;
 export const IS_DAPP_SUPPORTED = IS_EXTENSION || IS_ELECTRON || IS_CAPACITOR;
 export const IS_IOS_APP = IS_IOS && IS_CAPACITOR;
 export const IS_ANDROID_APP = IS_ANDROID && IS_CAPACITOR;

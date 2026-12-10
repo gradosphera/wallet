@@ -74,6 +74,7 @@ export type ApiTransactionType = 'stake' | 'unstake' | 'unstakeRequest'
   | 'mint' | 'burn' | 'auctionBid' | 'nftTrade'
   | 'dnsChangeAddress' | 'dnsChangeSite' | 'dnsChangeSubdomains' | 'dnsChangeStorage' | 'dnsDelete' | 'dnsRenew'
   | 'liquidityDeposit' | 'liquidityWithdraw'
+  | 'postQuantumRegistration'
   | undefined;
 
 export interface ApiTransaction {
@@ -101,6 +102,13 @@ export interface ApiTransaction {
   nft?: ApiNft;
   /** 'pending' if awaiting confirmation by the blockchain */
   status: 'pending' | 'completed' | 'failed';
+  /** Present for post-quantum key registration activities */
+  reserveKeyRegistration?: {
+    wallet: string;
+    networkGlobalId: number;
+    mlHash: string;
+    slhHash: string;
+  };
 }
 
 export type ApiTransactionMetadata = ApiAddressInfo;

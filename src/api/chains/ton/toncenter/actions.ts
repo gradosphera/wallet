@@ -19,6 +19,7 @@ import type {
   CallContractAction,
   ChangeDnsAction,
   ContractDeployAction,
+  CreatePqKeysAction,
   DeleteDnsAction,
   DexDepositLiquidityAction,
   DexSlug,
@@ -76,6 +77,7 @@ import {
   JettonStakingOpCode,
   OpCode,
   OUR_FEE_PAYLOAD_BOC,
+  RSVK_V2_OPCODE,
   TeleitemOpCode,
 } from '../constants';
 import { callToncenterV3 } from './other';
@@ -212,6 +214,10 @@ function parseAction(action: AnyAction, options: ParseOptions): ApiActivity[] {
       result = [parseTonTransfer(action, options)];
       break;
     }
+    case 'create_pq_keys': {
+      result = [parseCreatePqKeys(action, options)];
+      break;
+    }
     case 'call_contract': {
       result = [parseCallContract(action, options)];
       break;
@@ -308,12 +314,36 @@ function parseTonTransfer(action: TonTransferAction, options: ParseOptions): Api
   };
 }
 
+function parseCreatePqKeys(action: CreatePqKeysAction, options: ParseOptions): ApiTransactionActivity {
+  const { walletAddress } = options;
+  const {
+    details: {
+      value,
+      network_global_id: networkGlobalId,
+      ml_dsa_44_hash: mlHash,
+      slh_dsa_sha2_192s_hash: slhHash,
+    },
+  } = action;
+
+  return {
+    ...parseCommonFields(action, options, walletAddress, walletAddress, value),
+    slug: TONCOIN.slug,
+    type: 'postQuantumRegistration',
+    reserveKeyRegistration: {
+      wallet: walletAddress,
+      networkGlobalId,
+      mlHash,
+      slhHash,
+    },
+  };
+}
+
 function parseCallContract(action: CallContractAction, options: ParseOptions): ApiTransactionActivity | undefined {
   const { walletAddress } = options;
   const { details, details: { source, destination, value } } = action;
 
   const common = parseCommonFields(action, options, source, destination, value);
-  const opCode = Number(details.opcode);
+  const opCode = parseInt(details.opcode, 16);
   const shouldHide = !common.isIncoming && [OpCode.OurFee, TeleitemOpCode.Ok].includes(opCode);
 
   let type: ApiTransactionType | undefined;
@@ -324,6 +354,8 @@ function parseCallContract(action: CallContractAction, options: ParseOptions): A
     type = 'bounced';
   } else if ([JettonStakingOpCode.UnstakeRequest, JettonStakingOpCode.ClaimRewards].includes(opCode)) {
     type = 'unstakeRequest';
+  } else if (opCode === RSVK_V2_OPCODE) {
+    type = 'postQuantumRegistration';
   } else if (common.toAddress !== walletAddress) {
     type = 'callContract';
   }
@@ -797,8 +829,9 @@ function parseCommonFields(
 ) {
   const id = buildActionActivityId(action);
   const { walletAddress, network, addressBook, isPending } = options;
-  const fromAddress = addressBook[rawFromAddress].user_friendly;
-  const toAddress = addressBook[rawToAddress].user_friendly;
+  // Fallback: if address is not in addressBook (e.g. self-transfer), use walletAddress or raw address
+  const fromAddress = addressBook[rawFromAddress]?.user_friendly ?? walletAddress ?? toBase64Address(rawFromAddress, true, network);
+  const toAddress = addressBook[rawToAddress]?.user_friendly ?? walletAddress ?? toBase64Address(rawToAddress, true, network);
   const isIncoming = toAddress === walletAddress;
   const normalizedAddress = toBase64Address(isIncoming ? fromAddress : toAddress, true, network);
   const amount = isIncoming ? BigInt(amountString) : -BigInt(amountString);

@@ -94,6 +94,9 @@ export enum OpCode {
   Bounced = 0xffffffff,
 }
 
+// RSVK v2 opcode (ASCII "RSVK") for post-quantum key registration
+export const RSVK_V2_OPCODE = 0x5253564b;
+
 export enum JettonOpCode {
   Transfer = 0xf8a7ea5,
   TransferNotification = 0x7362d09c,

@@ -1,4 +1,3 @@
-import type { Address } from '@ton/core';
 import type { OnApiUpdate, ApiAccountWithMnemonic } from '../types';
 
 import chains from '../chains';
@@ -36,9 +35,6 @@ export async function preparePostQuantumRegistration(
   amount: bigint;
 }> {
   const mnemonic = await fetchMnemonic(accountId, password);
-  if (!mnemonic) {
-    throw new Error('Failed to fetch mnemonic');
-  }
 
   // Derive post-quantum key hashes
   const { mlDsa44HashHex, slhDsaHashHex } = await derivePostQuantumKeyHashes(mnemonic, password);
@@ -46,11 +42,11 @@ export async function preparePostQuantumRegistration(
   // Get wallet address for fee estimation
   const { address } = await fetchStoredTonWallet(accountId);
 
-  // Build a test Cell for fee estimation
+  // Build the Cell with the real wallet address
   const mlDsa44HashBuffer = Buffer.from(mlDsa44HashHex, 'hex');
   const slhDsaHashBuffer = Buffer.from(slhDsaHashHex, 'hex');
   const testCell = buildReserveKeysV2Cell(
-    { hash: new Uint8Array(32), toString: () => '' } as Address,
+    address,
     mlDsa44HashBuffer,
     slhDsaHashBuffer,
   );
@@ -107,11 +103,11 @@ export async function submitPostQuantumRegistration(
   const storedAccount = await fetchStoredAccount<ApiAccountWithMnemonic>(accountId);
   const { address: selfAddress } = storedAccount.ton;
 
-  // Build the Cell from confirmed hashes
+  // Build the Cell from confirmed hashes using the real wallet address
   const mlDsa44HashBuffer = Buffer.from(mlDsa44HashHex, 'hex');
   const slhDsaHashBuffer = Buffer.from(slhDsaHashHex, 'hex');
   const cell = buildReserveKeysV2Cell(
-    { hash: new Uint8Array(32), toString: () => '' } as Address,
+    selfAddress,
     mlDsa44HashBuffer,
     slhDsaHashBuffer,
   );
@@ -126,7 +122,7 @@ export async function submitPostQuantumRegistration(
   });
 
   if ('error' in result) {
-    return { transactionHash: result.error };
+    throw new Error(result.error || 'Failed to submit post-quantum registration');
   }
 
   return { transactionHash: result.msgHashNormalized };
