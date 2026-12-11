@@ -584,12 +584,14 @@ function Settings({
                   <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
                 </div>
               </div>
-              <div className={styles.item} onClick={handleOpenPostQuantumModal}>
-                <img className={styles.menuIcon} src={aboutImg} alt={lang('Create Post-Quantum Keys')} />
-                {lang('Create Post-Quantum Keys')}
+              {!isViewMode && (
+                <div className={styles.item} onClick={handleOpenPostQuantumModal}>
+                  <img className={styles.menuIcon} src={aboutImg} alt={lang('Create Post-Quantum Keys')} />
+                  {lang('Create Post-Quantum Keys')}
 
-                <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
-              </div>
+                  <i className={buildClassName(styles.iconChevronRight, 'icon-chevron-right')} aria-hidden />
+                </div>
+              )}
             </div>
           )}
 

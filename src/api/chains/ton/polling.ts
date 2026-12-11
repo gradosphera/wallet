@@ -420,8 +420,8 @@ function setupWalletVersionsPolling(accountId: string, onUpdate: OnApiUpdate) {
     period: VERSIONS_INTERVAL,
     async poll() {
       try {
-        const { type: accountType, ton: tonWallet } = await fetchStoredAccount(accountId);
-        if (accountType === 'bip39' || !tonWallet) return 'stop';
+        const { ton: tonWallet } = await fetchStoredAccount(accountId);
+        if (!tonWallet) return 'stop';
 
         const { publicKey, version, isInitialized } = tonWallet;
 
